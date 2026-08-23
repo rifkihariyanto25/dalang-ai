@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dalang.AI | Adaptasi Wayang</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="masthead">
+        <a class="brand" href="/" aria-label="Dalang.AI beranda">
+          <span class="brand-mark">✦</span>
+          <span>Dalang<span class="brand-dot">.</span>AI</span>
+        </a>
+        <p class="edition">Ruang cerita Nusantara</p>
+      </header>
+
+      <section class="intro">
+        <p class="eyebrow">Tradisi, dituturkan kembali</p>
+        <h1>Biarkan kisah wayang<br /><em>menemukan panggungnya.</em></h1>
+        <p class="intro-copy">
+          Pilih lakon, tentukan nadanya, lalu biarkan kecerdasan buatan
+          merangkai cerita yang tetap berakar.
+        </p>
+      </section>
+
+      <section class="workbench" aria-label="Pembuat konten wayang">
+        <form id="generator-form" class="form-panel">
+          <div class="panel-heading">
+            <span class="step">01</span>
+            <h2>Mulai dari lakon</h2>
+          </div>
+
+          <label for="lakon">Nama lakon</label>
+          <input
+            id="lakon"
+            name="lakon"
+            type="text"
+            placeholder="Contoh: Bima Suci"
+            required
+          />
+
+          <div class="field-row">
+            <div class="field-group">
+              <label for="platform">Panggung</label>
+              <select id="platform" name="platform" required>
+                <option value="YouTube">YouTube</option>
+                <option value="Instagram">Instagram</option>
+                <option value="Podcast">Podcast</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="tone">Suasana</label>
+              <select id="tone" name="tone" required>
+                <option value="serius">Serius</option>
+                <option value="santai">Santai</option>
+                <option value="edukatif">Edukatif</option>
+              </select>
+            </div>
+          </div>
+
+          <button id="submit-button" type="submit">
+            <span>Rangkai cerita</span>
+            <span class="button-arrow" aria-hidden="true">↗</span>
+          </button>
+          <p
+            id="form-status"
+            class="form-status"
+            role="status"
+            aria-live="polite"
+          ></p>
+        </form>
+
+        <section class="output-panel" aria-labelledby="output-title">
+          <div class="panel-heading output-heading">
+            <span class="step">02</span>
+            <h2 id="output-title">Hasil adaptasi</h2>
+          </div>
+          <div id="output" class="output-content">
+            <div class="empty-state">
+              <span class="empty-mark">✧</span>
+              <p>Cerita yang kamu lahirkan<br />akan muncul di sini.</p>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <footer>
+        <span>꧁</span> Menjaga makna, membuka kemungkinan <span>꧂</span>
+      </footer>
+    </main>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+  </body>
+</html>

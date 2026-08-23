@@ -1,0 +1,62 @@
+import os
+
+from dotenv import load_dotenv
+from flask import Flask, jsonify, render_template, request
+from groq import Groq
+
+load_dotenv()
+
+app = Flask(__name__)
+
+
+def get_groq_client():
+    api_key = os.getenv("GROQ_API_KEY")
+    if not api_key or api_key == "api_key_kamu_disini":
+        raise RuntimeError("GROQ_API_KEY belum dikonfigurasi di file .env")
+    return Groq(api_key=api_key)
+
+
+@app.get("/")
+def index():
+    return render_template("index.html")
+
+
+@app.post("/generate")
+def generate():
+    data = request.get_json(silent=True) or {}
+    lakon = str(data.get("lakon", "")).strip()
+    platform = str(data.get("platform", "")).strip()
+    tone = str(data.get("tone", "")).strip()
+
+    if not all((lakon, platform, tone)):
+        return jsonify({"error": "Lakon, platform, dan tone wajib diisi."}), 400
+
+    system_prompt = (
+        "Kamu adalah asisten adaptasi cerita wayang Indonesia yang ahli dalam budaya "
+        "Jawa dan storytelling modern. Ubah lakon wayang {lakon} menjadi konten "
+        "{platform} dengan tone {tone}. Pertahankan nilai filosofi wayang, gunakan "
+        "bahasa Indonesia yang segar, sertakan hook pembuka yang menarik, akhiri "
+        "dengan ajakan eksplorasi wayang lebih lanjut."
+    ).format(lakon=lakon, platform=platform, tone=tone)
+
+    try:
+        response = get_groq_client().chat.completions.create(
+            model="qwen/qwen3.6-27b",
+            messages=[
+                {"role": "system", "content": system_prompt},
+                {
+                    "role": "user",
+                    "content": f"Buatkan konten untuk lakon {lakon} di {platform} dengan tone {tone}.",
+                },
+            ],
+            temperature=0.8,
+        )
+        result = response.choices[0].message.content
+        return jsonify({"result": result})
+    except Exception as error:
+        app.logger.exception("Gagal membuat konten")
+        return jsonify({"error": str(error)}), 502
+
+
+if __name__ == "__main__":
+    app.run(debug=True)
