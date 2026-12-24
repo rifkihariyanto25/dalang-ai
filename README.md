@@ -121,3 +121,5 @@ If any input is empty, the API returns status `400`. If a problem occurs while c
 ## License
 
 This project was created for learning and hackathon purposes.
+
+[MIT License](LICENSE). Copyright (c) 2026 Rifki Aditya Hariyanto. Keep this copyright notice when you copy or reuse the code.
