@@ -1,31 +1,31 @@
 # Dalang.AI
 
-Dalang.AI adalah aplikasi web berbasis Flask untuk mengadaptasi lakon wayang Indonesia menjadi konten digital. Pengguna dapat memilih platform dan tone, kemudian Groq AI akan menghasilkan cerita dengan hook pembuka, nilai filosofi wayang, serta ajakan untuk mengeksplorasi wayang lebih lanjut.
+Dalang.AI is a Flask-based web application that adapts Indonesian wayang (shadow puppet) stories, known as lakon, into digital content. Users choose a platform and tone, and Groq AI then generates a story with an opening hook, wayang philosophical values, and an invitation to explore wayang further.
 
-## Fitur
+## Features
 
-- Form adaptasi lakon wayang
-- Platform konten: YouTube, Instagram, dan Podcast
-- Tone konten: serius, santai, dan edukatif
-- Integrasi Groq API
-- Antarmuka responsif dengan nuansa Jawa, navy, dan gold
-- Validasi input dan pesan error pada frontend maupun backend
+- Wayang story adaptation form
+- Content platforms: YouTube, Instagram, and Podcast
+- Content tones: serious, casual, and educational
+- Groq API integration
+- Responsive interface with a Javanese, navy, and gold theme
+- Input validation and error messages on both the frontend and backend
 
-## Teknologi
+## Technologies
 
 - Python 3.11+
 - Flask
 - Groq Python SDK
 - python-dotenv
-- HTML, CSS, dan JavaScript
+- HTML, CSS, and JavaScript
 
-## Struktur Project
+## Project Structure
 
 ```text
 .
 ├── app.py
 ├── requirements.txt
-├── .env                 # konfigurasi lokal, tidak di-commit
+├── .env                 # local configuration, not committed
 ├── templates/
 │   └── index.html
 └── static/
@@ -33,38 +33,38 @@ Dalang.AI adalah aplikasi web berbasis Flask untuk mengadaptasi lakon wayang Ind
     └── style.css
 ```
 
-## Instalasi
+## Installation
 
-1. Clone repository dan masuk ke folder project.
+1. Clone the repository and enter the project folder.
 
-2. Buat virtual environment:
+2. Create a virtual environment:
 
    ```powershell
    python -m venv .venv
    .\.venv\Scripts\Activate.ps1
    ```
 
-3. Install dependency:
+3. Install the dependencies:
 
    ```powershell
    pip install -r requirements.txt
    ```
 
-4. Buat atau edit file `.env`:
+4. Create or edit the `.env` file:
 
    ```env
    GROQ_API_KEY=your_groq_api_key
    ```
 
-   API key dapat dibuat melalui [Groq Console](https://console.groq.com/keys).
+   You can create an API key through the [Groq Console](https://console.groq.com/keys).
 
-## Menjalankan Aplikasi
+## Running the Application
 
 ```powershell
 python app.py
 ```
 
-Buka alamat berikut di browser:
+Open this address in a browser:
 
 ```text
 http://127.0.0.1:5000
@@ -74,7 +74,7 @@ http://127.0.0.1:5000
 
 ### `POST /generate`
 
-Membuat adaptasi konten berdasarkan lakon, platform, dan tone.
+Creates a content adaptation based on the story (`lakon`), platform, and tone.
 
 Request:
 
@@ -86,7 +86,7 @@ Request:
 }
 ```
 
-Contoh menggunakan PowerShell:
+Example using PowerShell:
 
 ```powershell
 $body = @{
@@ -102,22 +102,22 @@ Invoke-RestMethod `
   -Body $body
 ```
 
-Respons berhasil:
+Successful response:
 
 ```json
 {
-  "result": "Konten adaptasi yang dihasilkan AI..."
+  "result": "AI-generated adapted content..."
 }
 ```
 
-Jika ada input yang kosong, API mengembalikan status `400`. Jika terjadi masalah saat menghubungi Groq, API mengembalikan status `502` dengan pesan error.
+If any input is empty, the API returns status `400`. If a problem occurs while contacting Groq, the API returns status `502` with an error message.
 
-## Keamanan
+## Security
 
-- Jangan commit file `.env` atau membagikan API key.
-- Jika API key terlanjur terlihat atau dibagikan, segera revoke di Groq Console dan buat key baru.
-- Gunakan server WSGI production saat deployment, bukan Flask development server.
+- Do not commit the `.env` file or share the API key.
+- If an API key has been exposed or shared, revoke it in the Groq Console immediately and create a new one.
+- Use a production WSGI server for deployment, not the Flask development server.
 
-## Lisensi
+## License
 
-Project ini dibuat untuk kebutuhan pembelajaran dan hackathon.
+This project was created for learning and hackathon purposes.
