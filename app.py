@@ -31,6 +31,7 @@ PLATFORMS = {
 }
 TONES = ("serius", "santai", "edukatif")
 MAX_LAKON_LENGTH = 100
+UNKNOWN_LAKON = "TIDAK_DIKENAL"
 MAX_REQUESTS = 10
 WINDOW_SECONDS = 10 * 60
 
@@ -104,8 +105,16 @@ def generate():
         "{platform} dengan tone {tone}. Pertahankan nilai filosofi wayang, gunakan "
         "bahasa Indonesia yang segar, sertakan hook pembuka yang menarik, akhiri "
         "dengan ajakan eksplorasi wayang lebih lanjut. Untuk format, cukup pakai judul, "
-        "daftar, tebal, dan miring. Jangan memakai tabel. {format_guide}"
-    ).format(lakon=lakon, platform=platform, tone=tone, format_guide=PLATFORMS[platform])
+        "daftar, tebal, dan miring. Jangan memakai tabel. {format_guide} "
+        "Pakai tokoh, alur, dan nilai yang memang ada dalam tradisi pedalangan, jangan "
+        "mengarang. Kalau kamu tidak mengenal lakon itu, balas hanya dengan {unknown}."
+    ).format(
+        lakon=lakon,
+        platform=platform,
+        tone=tone,
+        format_guide=PLATFORMS[platform],
+        unknown=UNKNOWN_LAKON,
+    )
 
     try:
         response = get_groq_client().chat.completions.create(
@@ -123,6 +132,9 @@ def generate():
         if not result:
             app.logger.error("Balasan AI kosong")
             return jsonify({"error": "Cerita belum berhasil dibuat, coba lagi."}), 502
+        if result.strip("*`\"'. ").startswith(UNKNOWN_LAKON):
+            message = "Lakon ini belum dikenali. Periksa ejaannya atau coba lakon lain."
+            return jsonify({"error": message}), 422
         return jsonify({"result": result})
     except RateLimitError:
         app.logger.exception("Kuota Groq habis")

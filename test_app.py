@@ -44,6 +44,12 @@ class GenerateTest(unittest.TestCase):
         response = self.generate("Bima")
         self.assertEqual((response.status_code, response.json), (200, {"result": "Bima"}))
 
+    def test_unknown_lakon(self):
+        for content in ("TIDAK_DIKENAL", "**TIDAK_DIKENAL**.", "<think>?</think>TIDAK_DIKENAL"):
+            response = self.generate(content)
+            self.assertEqual(response.status_code, 422)
+            self.assertIn("belum dikenali", response.json["error"])
+
     def test_each_platform_has_its_own_format(self):
         for platform, guide in PLATFORMS.items():
             with patch("app.get_groq_client") as client:

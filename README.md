@@ -123,7 +123,7 @@ Successful response:
 }
 ```
 
-`platform` is `YouTube`, `Instagram`, or `Podcast`, and `tone` is `serius`, `santai`, or `edukatif`. `lakon` is at most 100 characters. If any input is empty or invalid, the API returns status `400`. If a problem occurs while contacting Groq or the story comes back empty, the API returns status `502`, or `429` when the Groq quota is used up. The details are written to the server log only.
+`platform` is `YouTube`, `Instagram`, or `Podcast`, and `tone` is `serius`, `santai`, or `edukatif`. `lakon` is at most 100 characters. If any input is empty or invalid, the API returns status `400`. If the AI does not recognize the `lakon`, it returns `422`. If a problem occurs while contacting Groq or the story comes back empty, the API returns status `502`, or `429` when the Groq quota is used up. The details are written to the server log only.
 
 Each IP address can create 10 stories every 10 minutes. After that the API returns `429` with a `Retry-After` header.
 

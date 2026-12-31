@@ -3,6 +3,7 @@ const output = document.querySelector("#output");
 const status = document.querySelector("#form-status");
 const submitButton = document.querySelector("#submit-button");
 const copyButton = document.querySelector("#copy-button");
+const aiNote = document.querySelector("#ai-note");
 let currentStory = "";
 
 // Teks AI selalu masuk lewat textContent, jadi HTML di dalamnya tidak pernah dijalankan
@@ -132,6 +133,7 @@ form.addEventListener("submit", async (event) => {
     currentStory = story;
     copyButton.textContent = "Salin";
     copyButton.hidden = false;
+    aiNote.hidden = false;
     setStatus("Cerita siap dibaca.");
     showStory();
   } catch (error) {
