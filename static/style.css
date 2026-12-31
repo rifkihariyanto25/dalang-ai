@@ -222,7 +222,35 @@ button:disabled {
   color: #e8e6dc;
   font-size: 1rem;
   line-height: 1.8;
-  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.output-content p {
+  margin-bottom: 18px;
+  white-space: pre-line;
+}
+.output-content h3,
+.output-content h4 {
+  margin: 28px 0 10px;
+  color: var(--pale-gold);
+  font-family: "Playfair Display", serif;
+  line-height: 1.35;
+}
+.output-content h3 {
+  font-size: 1.35rem;
+}
+.output-content h4 {
+  font-size: 1.1rem;
+}
+.output-content > :first-child {
+  margin-top: 0;
+}
+.output-content ul,
+.output-content ol {
+  margin: 0 0 18px;
+  padding-left: 1.4em;
+}
+.output-content li {
+  margin-bottom: 6px;
 }
 .empty-state {
   display: grid;

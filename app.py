@@ -44,7 +44,8 @@ def generate():
         "Jawa dan storytelling modern. Ubah lakon wayang {lakon} menjadi konten "
         "{platform} dengan tone {tone}. Pertahankan nilai filosofi wayang, gunakan "
         "bahasa Indonesia yang segar, sertakan hook pembuka yang menarik, akhiri "
-        "dengan ajakan eksplorasi wayang lebih lanjut."
+        "dengan ajakan eksplorasi wayang lebih lanjut. Untuk format, cukup pakai judul, "
+        "daftar, tebal, dan miring. Jangan memakai tabel."
     ).format(lakon=lakon, platform=platform, tone=tone)
 
     try:

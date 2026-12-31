@@ -3,6 +3,65 @@ const output = document.querySelector("#output");
 const status = document.querySelector("#form-status");
 const submitButton = document.querySelector("#submit-button");
 
+// Teks AI selalu masuk lewat textContent, jadi HTML di dalamnya tidak pernah dijalankan
+function addInline(parent, text) {
+  text.split(/(\*\*.+?\*\*|\*[^\s*](?:[^*]*[^\s*])?\*)/).forEach((part, index) => {
+    if (!part) return;
+    if (index % 2 === 0) {
+      parent.append(part);
+      return;
+    }
+    const isBold = part.startsWith("**");
+    const mark = document.createElement(isBold ? "strong" : "em");
+    const inner = isBold ? part.slice(2, -2) : part.slice(1, -1);
+    if (isBold) addInline(mark, inner);
+    else mark.textContent = inner;
+    parent.append(mark);
+  });
+}
+
+// shortcut: hanya judul, daftar satu tingkat, tebal, dan miring. Pakai library Markdown bila perlu lebih.
+function renderStory(text) {
+  const story = document.createDocumentFragment();
+  let block = null;
+
+  const addTo = (tag, line, separator) => {
+    if (block?.localName !== tag) {
+      block = document.createElement(tag);
+      story.append(block);
+    } else if (separator) {
+      block.append(separator);
+    }
+    addInline(block, line);
+  };
+
+  for (const rawLine of text.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    const heading = line.match(/^(#{1,6})\s+(.+?)\s*#*$/);
+    const item = line.match(/^(?:[-*•]|(\d+)[.)])\s+(.+)$/);
+
+    if (!line || /^[-*_|:\s]{3,}$/.test(line)) {
+      // baris kosong, garis pemisah, dan garis tabel menutup paragraf, tetapi tidak memutus daftar
+      if (block?.localName === "p") block = null;
+    } else if (heading) {
+      block = null;
+      addTo(heading[1].length > 2 ? "h4" : "h3", heading[2]);
+      block = null;
+    } else if (item) {
+      const tag = item[1] ? "ol" : "ul";
+      addTo(tag, "");
+      const li = document.createElement("li");
+      if (item[1]) li.value = Number(item[1]);
+      addInline(li, item[2]);
+      block.append(li);
+    } else {
+      const row = line.startsWith("|") && line.endsWith("|");
+      addTo("p", row ? line.slice(1, -1).trim() : line, "\n");
+    }
+  }
+  return story;
+}
+
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   submitButton.disabled = true;
@@ -20,7 +79,7 @@ form.addEventListener("submit", async (event) => {
 
     if (!response.ok)
       throw new Error(data.error || "Cerita belum dapat dirangkai.");
-    output.textContent = data.result;
+    output.replaceChildren(renderStory(data.result));
     status.textContent = "Cerita siap dibaca.";
   } catch (error) {
     status.textContent = error.message;
