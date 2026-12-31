@@ -119,7 +119,7 @@ Successful response:
 }
 ```
 
-If any input is empty, the API returns status `400`. If a problem occurs while contacting Groq, the API returns status `502` with an error message.
+If any input is empty, the API returns status `400`. If a problem occurs while contacting Groq or the story comes back empty, the API returns status `502` with an error message.
 
 ## Security
 

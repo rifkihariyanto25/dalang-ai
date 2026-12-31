@@ -60,6 +60,9 @@ def generate():
             temperature=0.8,
         )
         result = clean_story(response.choices[0].message.content)
+        if not result:
+            app.logger.error("Balasan AI kosong")
+            return jsonify({"error": "Cerita belum berhasil dibuat, coba lagi."}), 502
         return jsonify({"result": result})
     except Exception as error:
         app.logger.exception("Gagal membuat konten")

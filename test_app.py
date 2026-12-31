@@ -1,6 +1,8 @@
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
 
-from app import clean_story
+from app import app, clean_story
 
 
 class CleanStoryTest(unittest.TestCase):
@@ -13,6 +15,26 @@ class CleanStoryTest(unittest.TestCase):
     def test_plain_story_and_missing_content(self):
         self.assertEqual(clean_story(" Bima \n"), "Bima")
         self.assertEqual(clean_story(None), "")
+
+
+class GenerateTest(unittest.TestCase):
+    def generate(self, content):
+        message = SimpleNamespace(message=SimpleNamespace(content=content))
+        with patch("app.get_groq_client") as client:
+            client().chat.completions.create.return_value = SimpleNamespace(choices=[message])
+            return app.test_client().post(
+                "/generate", json={"lakon": "Bima Suci", "platform": "YouTube", "tone": "santai"}
+            )
+
+    def test_story(self):
+        response = self.generate("Bima")
+        self.assertEqual((response.status_code, response.json), (200, {"result": "Bima"}))
+
+    def test_empty_story_is_an_error(self):
+        for content in (None, "", "<think>plan</think>"):
+            response = self.generate(content)
+            self.assertEqual(response.status_code, 502)
+            self.assertIn("coba lagi", response.json["error"])
 
 
 if __name__ == "__main__":
