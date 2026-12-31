@@ -13,6 +13,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 body {
   min-height: 100vh;
   margin: 0;
@@ -220,6 +224,19 @@ button:disabled {
 }
 .output-heading {
   margin-bottom: 28px;
+}
+.output-heading .copy-button {
+  width: auto;
+  min-height: 44px;
+  margin: 0 0 0 auto;
+  border: 1px solid var(--pale-gold);
+  padding: 8px 16px;
+  color: var(--pale-gold);
+  background: transparent;
+}
+.output-heading .copy-button:hover {
+  color: var(--deep-navy);
+  background: var(--pale-gold);
 }
 .output-content {
   color: #e8e6dc;

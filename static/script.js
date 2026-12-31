@@ -2,6 +2,8 @@ const form = document.querySelector("#generator-form");
 const output = document.querySelector("#output");
 const status = document.querySelector("#form-status");
 const submitButton = document.querySelector("#submit-button");
+const copyButton = document.querySelector("#copy-button");
+let currentStory = "";
 
 // Teks AI selalu masuk lewat textContent, jadi HTML di dalamnya tidak pernah dijalankan
 function addInline(parent, text) {
@@ -67,6 +69,30 @@ function setStatus(message, isError = false) {
   status.classList.toggle("is-error", isError);
 }
 
+// Caption dan naskah ditempel di aplikasi yang tidak membaca Markdown
+function toPlainText(text) {
+  return text
+    .replace(/^\s*#{1,6}\s+(.+?)\s*#*$/gm, "\n$1\n")
+    .replace(/\*\*(.+?)\*\*/g, "$1")
+    .replace(/\*([^\s*](?:[^*\n]*[^\s*])?)\*/g, "$1")
+    .replace(/^\s*[-*_]{3,}\s*$\n?/gm, "")
+    .replace(/^(\s*)[*•]\s+/gm, "$1- ")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+copyButton.addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(toPlainText(currentStory));
+    copyButton.textContent = "Tersalin";
+    setStatus("Cerita disalin.");
+    setTimeout(() => (copyButton.textContent = "Salin"), 2000);
+  } catch {
+    copyButton.textContent = "Gagal disalin";
+    setStatus("Gagal menyalin. Pilih teks ceritanya, lalu salin manual.", true);
+  }
+});
+
 // Di HP hasilnya ada di bawah formulir, jadi layar digeser ke sana
 function showStory() {
   const panel = output.closest(".output-panel");
@@ -103,6 +129,9 @@ form.addEventListener("submit", async (event) => {
   try {
     const story = await requestStory(payload);
     output.replaceChildren(renderStory(story));
+    currentStory = story;
+    copyButton.textContent = "Salin";
+    copyButton.hidden = false;
     setStatus("Cerita siap dibaca.");
     showStory();
   } catch (error) {
