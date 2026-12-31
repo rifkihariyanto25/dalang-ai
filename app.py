@@ -8,6 +8,8 @@ load_dotenv()
 
 app = Flask(__name__)
 
+DEFAULT_MODEL = "qwen/qwen3.6-27b"
+
 
 def get_groq_client():
     api_key = os.getenv("GROQ_API_KEY")
@@ -41,7 +43,7 @@ def generate():
 
     try:
         response = get_groq_client().chat.completions.create(
-            model="qwen/qwen3.6-27b",
+            model=os.getenv("GROQ_MODEL") or DEFAULT_MODEL,
             messages=[
                 {"role": "system", "content": system_prompt},
                 {

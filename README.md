@@ -54,6 +54,8 @@ Dalang.AI is a Flask-based web application that adapts Indonesian wayang (shadow
 
    ```env
    GROQ_API_KEY=your_groq_api_key
+   # Optional, defaults to qwen/qwen3.6-27b
+   GROQ_MODEL=
    ```
 
    You can create an API key through the [Groq Console](https://console.groq.com/keys).
