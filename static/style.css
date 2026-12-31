@@ -2,11 +2,13 @@
   --navy: #102b46;
   --deep-navy: #081d32;
   --gold: #c99b4b;
+  --gold-ink: #87611b;
   --pale-gold: #f0d9a6;
   --paper: #f8f5ed;
   --ink: #17304a;
-  --muted: #718092;
+  --muted: #5a6878;
   --line: #d9d6cc;
+  --field-line: #7d8894;
 }
 
 * {
@@ -81,7 +83,7 @@ body::before {
 }
 .eyebrow,
 .step {
-  color: var(--gold);
+  color: var(--gold-ink);
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.18em;
@@ -104,7 +106,7 @@ h1 {
   letter-spacing: 0;
 }
 h1 em {
-  color: var(--gold);
+  color: var(--gold-ink);
   font-weight: 600;
 }
 .intro-copy {
@@ -152,22 +154,25 @@ label {
 input,
 select {
   width: 100%;
+  min-height: 48px;
   border: 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--field-line);
   border-radius: 0;
-  outline: none;
   padding: 12px 0;
   color: var(--ink);
   background: transparent;
   font: inherit;
   font-size: 0.98rem;
 }
-input:focus,
-select:focus {
-  border-bottom-color: var(--gold);
+:focus-visible {
+  outline: 3px solid var(--gold-ink);
+  outline-offset: 3px;
+}
+.output-panel :focus-visible {
+  outline-color: var(--pale-gold);
 }
 input::placeholder {
-  color: #a5adb4;
+  color: #66727d;
 }
 .field-row {
   display: grid;
@@ -221,6 +226,9 @@ button:disabled {
 }
 .output-panel h2 {
   color: var(--paper);
+}
+.output-panel .step {
+  color: var(--gold);
 }
 .output-heading {
   margin-bottom: 28px;
@@ -310,6 +318,15 @@ footer {
 footer span {
   margin: 0 7px;
   color: var(--gold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button {
+    transition: none;
+  }
+  button:hover {
+    transform: none;
+  }
 }
 
 @media (max-width: 720px) {
