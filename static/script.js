@@ -62,27 +62,42 @@ function renderStory(text) {
   return story;
 }
 
-form.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  submitButton.disabled = true;
-  status.textContent = "Sedang merangkai...";
+function setStatus(message, isError = false) {
+  status.textContent = message;
+  status.classList.toggle("is-error", isError);
+}
 
-  const payload = Object.fromEntries(new FormData(form));
-
+async function requestStory(payload) {
+  let response;
   try {
-    const response = await fetch("/generate", {
+    response = await fetch("/generate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
-    const data = await response.json();
+  } catch {
+    throw new Error("Tidak bisa terhubung ke server. Periksa koneksi, lalu coba lagi.");
+  }
+  // Proxy atau server yang bermasalah bisa membalas halaman HTML
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || !data.result)
+    throw new Error(data.error || "Cerita belum dapat dirangkai, coba lagi nanti.");
+  return data.result;
+}
 
-    if (!response.ok)
-      throw new Error(data.error || "Cerita belum dapat dirangkai.");
-    output.replaceChildren(renderStory(data.result));
-    status.textContent = "Cerita siap dibaca.";
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  submitButton.disabled = true;
+  setStatus("Sedang merangkai...");
+
+  const payload = Object.fromEntries(new FormData(form));
+
+  try {
+    const story = await requestStory(payload);
+    output.replaceChildren(renderStory(story));
+    setStatus("Cerita siap dibaca.");
   } catch (error) {
-    status.textContent = error.message;
+    setStatus(error.message, true);
   } finally {
     submitButton.disabled = false;
   }
