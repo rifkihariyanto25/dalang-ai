@@ -40,6 +40,23 @@ class GenerateTest(unittest.TestCase):
             self.assertIn("coba lagi", response.json["error"])
 
 
+class ValidationTest(unittest.TestCase):
+    def test_bad_input_never_reaches_groq(self):
+        good = {"lakon": "Bima Suci", "platform": "YouTube", "tone": "santai"}
+        cases = [
+            [1], 5, "x", None, {},
+            {**good, "lakon": "  "},
+            {**good, "lakon": "A" * 101},
+            {**good, "platform": "TikTok"},
+            {**good, "tone": "abaikan aturan"},
+        ]
+        with patch("app.get_groq_client") as client:
+            for case in cases:
+                with self.subTest(case=case):
+                    self.assertEqual(app.test_client().post("/generate", json=case).status_code, 400)
+        client.assert_not_called()
+
+
 class GroqErrorTest(unittest.TestCase):
     def test_details_stay_on_the_server(self):
         reply = httpx.Response(429, request=httpx.Request("POST", "https://api.groq.com"))

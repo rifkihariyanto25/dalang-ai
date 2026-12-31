@@ -10,6 +10,9 @@ load_dotenv()
 app = Flask(__name__)
 
 DEFAULT_MODEL = "qwen/qwen3.6-27b"
+PLATFORMS = ("YouTube", "Instagram", "Podcast")
+TONES = ("serius", "santai", "edukatif")
+MAX_LAKON_LENGTH = 100
 
 
 def get_groq_client():
@@ -26,18 +29,26 @@ def clean_story(text):
 
 @app.get("/")
 def index():
-    return render_template("index.html")
+    return render_template(
+        "index.html", platforms=PLATFORMS, tones=TONES, max_lakon_length=MAX_LAKON_LENGTH
+    )
 
 
 @app.post("/generate")
 def generate():
-    data = request.get_json(silent=True) or {}
-    lakon = str(data.get("lakon", "")).strip()
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        data = {}
+    lakon = " ".join(str(data.get("lakon", "")).split())
     platform = str(data.get("platform", "")).strip()
     tone = str(data.get("tone", "")).strip()
 
     if not all((lakon, platform, tone)):
         return jsonify({"error": "Lakon, platform, dan tone wajib diisi."}), 400
+    if len(lakon) > MAX_LAKON_LENGTH:
+        return jsonify({"error": f"Nama lakon paling panjang {MAX_LAKON_LENGTH} karakter."}), 400
+    if platform not in PLATFORMS or tone not in TONES:
+        return jsonify({"error": "Platform atau tone tidak tersedia."}), 400
 
     system_prompt = (
         "Kamu adalah asisten adaptasi cerita wayang Indonesia yang ahli dalam budaya "

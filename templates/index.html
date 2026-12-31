@@ -47,6 +47,7 @@
             name="lakon"
             type="text"
             placeholder="Contoh: Bima Suci"
+            maxlength="{{ max_lakon_length }}"
             required
           />
 
@@ -54,17 +55,17 @@
             <div class="field-group">
               <label for="platform">Panggung</label>
               <select id="platform" name="platform" required>
-                <option value="YouTube">YouTube</option>
-                <option value="Instagram">Instagram</option>
-                <option value="Podcast">Podcast</option>
+                {% for platform in platforms %}
+                <option value="{{ platform }}">{{ platform }}</option>
+                {% endfor %}
               </select>
             </div>
             <div class="field-group">
               <label for="tone">Suasana</label>
               <select id="tone" name="tone" required>
-                <option value="serius">Serius</option>
-                <option value="santai">Santai</option>
-                <option value="edukatif">Edukatif</option>
+                {% for tone in tones %}
+                <option value="{{ tone }}">{{ tone|capitalize }}</option>
+                {% endfor %}
               </select>
             </div>
           </div>
