@@ -8,7 +8,7 @@ Dalang.AI is a Flask-based web application that adapts Indonesian wayang (shadow
 - Content platforms, each with its own format: video script (YouTube), carousel and caption (Instagram), and spoken script (Podcast)
 - Content tones: serious, casual, and educational
 - Groq API integration
-- Responsive interface with a Javanese, navy, and gold theme
+- Shadow-play interface: a real wayang kulit puppet shows its shadow side, and its gold side appears under the lamp and when the story is ready
 - Input validation and error messages on both the frontend and backend
 
 ## Technologies
@@ -31,7 +31,9 @@ Dalang.AI is a Flask-based web application that adapts Indonesian wayang (shadow
 │   └── index.html
 └── static/
     ├── script.js
-    └── style.css
+    ├── style.css
+    ├── wayang*.webp     # puppet cut out from the museum photos
+    └── funnel-*         # fonts and their license
 ```
 
 ## Installation
@@ -134,6 +136,11 @@ Each IP address can create 10 stories every 10 minutes. After that the API retur
 - Do not commit the `.env` file or share the API key.
 - If an API key has been exposed or shared, revoke it in the Groq Console immediately and create a new one.
 - Use a production WSGI server for deployment, not the Flask development server.
+
+## Credits
+
+- Puppet: [Arjuna Bertapa](https://artgallery.yale.edu/collections/objects/236333) by Ki Kertiwanda and Ki Bekel Prawirasucitra, Yogyakarta, 1913. Yale University Art Gallery, public domain. Background removed for this project.
+- Fonts: Funnel Display and Funnel Sans, [SIL Open Font License 1.1](static/funnel-OFL.txt).
 
 ## License
 
