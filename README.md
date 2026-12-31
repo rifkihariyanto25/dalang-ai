@@ -25,6 +25,7 @@ Dalang.AI is a Flask-based web application that adapts Indonesian wayang (shadow
 .
 ├── app.py
 ├── requirements.txt
+├── test_app.py
 ├── .env                 # local configuration, not committed
 ├── templates/
 │   └── index.html
@@ -70,6 +71,12 @@ Open this address in a browser:
 
 ```text
 http://127.0.0.1:5000
+```
+
+## Tests
+
+```powershell
+python -m unittest
 ```
 
 ## API

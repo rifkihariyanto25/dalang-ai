@@ -1,4 +1,5 @@
 import os
+import re
 
 from dotenv import load_dotenv
 from flask import Flask, jsonify, render_template, request
@@ -16,6 +17,11 @@ def get_groq_client():
     if not api_key or api_key == "api_key_kamu_disini":
         raise RuntimeError("GROQ_API_KEY belum dikonfigurasi di file .env")
     return Groq(api_key=api_key)
+
+
+def clean_story(text):
+    """Buang proses berpikir model, termasuk yang terpotong sebelum ceritanya sempat ditulis."""
+    return re.sub(r"<think>.*?(</think>|$)", "", text or "", flags=re.DOTALL).strip()
 
 
 @app.get("/")
@@ -53,7 +59,7 @@ def generate():
             ],
             temperature=0.8,
         )
-        result = response.choices[0].message.content
+        result = clean_story(response.choices[0].message.content)
         return jsonify({"result": result})
     except Exception as error:
         app.logger.exception("Gagal membuat konten")
