@@ -1,9 +1,14 @@
 import os
 import re
+import time
+from collections import deque
+from math import ceil
+from threading import Lock
 
 from dotenv import load_dotenv
 from flask import Flask, jsonify, render_template, request
 from groq import Groq, RateLimitError
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 load_dotenv()
 
@@ -13,6 +18,31 @@ DEFAULT_MODEL = "qwen/qwen3.6-27b"
 PLATFORMS = ("YouTube", "Instagram", "Podcast")
 TONES = ("serius", "santai", "edukatif")
 MAX_LAKON_LENGTH = 100
+MAX_REQUESTS = 10
+WINDOW_SECONDS = 10 * 60
+
+# Tanpa ini semua pengunjung di belakang proxy terbaca sebagai satu IP
+if proxy_count := int(os.getenv("PROXY_COUNT") or 0):
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=proxy_count, x_proto=0, x_host=0)
+
+# shortcut: hitungan per proses di memori, pindahkan ke Redis bila memakai banyak worker
+recent_requests = {}
+recent_lock = Lock()
+
+
+def seconds_until_allowed(ip, now):
+    """Catat satu permintaan dan kembalikan 0, atau lama tunggu bila jatahnya habis."""
+    with recent_lock:
+        for key, times in list(recent_requests.items()):
+            while times and times[0] <= now - WINDOW_SECONDS:
+                times.popleft()
+            if not times:
+                del recent_requests[key]
+        times = recent_requests.setdefault(ip, deque())
+        if len(times) >= MAX_REQUESTS:
+            return ceil(times[0] + WINDOW_SECONDS - now)
+        times.append(now)
+        return 0
 
 
 def get_groq_client():
@@ -49,6 +79,11 @@ def generate():
         return jsonify({"error": f"Nama lakon paling panjang {MAX_LAKON_LENGTH} karakter."}), 400
     if platform not in PLATFORMS or tone not in TONES:
         return jsonify({"error": "Platform atau tone tidak tersedia."}), 400
+
+    wait = seconds_until_allowed(request.remote_addr, time.monotonic())
+    if wait:
+        message = f"Terlalu banyak permintaan, coba lagi dalam {ceil(wait / 60)} menit."
+        return jsonify({"error": message}), 429, {"Retry-After": str(wait)}
 
     system_prompt = (
         "Kamu adalah asisten adaptasi cerita wayang Indonesia yang ahli dalam budaya "

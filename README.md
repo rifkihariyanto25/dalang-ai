@@ -57,6 +57,8 @@ Dalang.AI is a Flask-based web application that adapts Indonesian wayang (shadow
    GROQ_API_KEY=your_groq_api_key
    # Optional, defaults to qwen/qwen3.6-27b
    GROQ_MODEL=
+   # Number of reverse proxies in front of the app, 0 when there is none
+   PROXY_COUNT=0
    ```
 
    You can create an API key through the [Groq Console](https://console.groq.com/keys).
@@ -123,8 +125,12 @@ Successful response:
 
 `platform` is `YouTube`, `Instagram`, or `Podcast`, and `tone` is `serius`, `santai`, or `edukatif`. `lakon` is at most 100 characters. If any input is empty or invalid, the API returns status `400`. If a problem occurs while contacting Groq or the story comes back empty, the API returns status `502`, or `429` when the Groq quota is used up. The details are written to the server log only.
 
+Each IP address can create 10 stories every 10 minutes. After that the API returns `429` with a `Retry-After` header.
+
 ## Security
 
+- Behind a reverse proxy, set `PROXY_COUNT` so the request limit sees each visitor instead of the proxy. Keep it at `0` without one, because visitors could then fake their address.
+- Set a spending limit in the Groq Console as a second safeguard.
 - Do not commit the `.env` file or share the API key.
 - If an API key has been exposed or shared, revoke it in the Groq Console immediately and create a new one.
 - Use a production WSGI server for deployment, not the Flask development server.

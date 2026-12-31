@@ -5,7 +5,7 @@ from unittest.mock import patch
 import httpx
 from groq import RateLimitError
 
-from app import app, clean_story
+from app import MAX_REQUESTS, WINDOW_SECONDS, app, clean_story, recent_requests, seconds_until_allowed
 
 
 class CleanStoryTest(unittest.TestCase):
@@ -21,6 +21,9 @@ class CleanStoryTest(unittest.TestCase):
 
 
 class GenerateTest(unittest.TestCase):
+    def setUp(self):
+        recent_requests.clear()
+
     def generate(self, content):
         message = SimpleNamespace(message=SimpleNamespace(content=content))
         with patch("app.get_groq_client") as client:
@@ -57,7 +60,27 @@ class ValidationTest(unittest.TestCase):
         client.assert_not_called()
 
 
+class RateLimitTest(unittest.TestCase):
+    def setUp(self):
+        recent_requests.clear()
+
+    def test_limit_per_ip(self):
+        for _ in range(MAX_REQUESTS):
+            self.assertEqual(seconds_until_allowed("a", 100), 0)
+        self.assertEqual(seconds_until_allowed("a", 160), WINDOW_SECONDS - 60)
+        self.assertEqual(seconds_until_allowed("b", 160), 0)
+        self.assertEqual(seconds_until_allowed("a", 100 + WINDOW_SECONDS), 0)
+
+    def test_old_entries_are_dropped(self):
+        seconds_until_allowed("a", 0)
+        seconds_until_allowed("b", WINDOW_SECONDS)
+        self.assertEqual(list(recent_requests), ["b"])
+
+
 class GroqErrorTest(unittest.TestCase):
+    def setUp(self):
+        recent_requests.clear()
+
     def test_details_stay_on_the_server(self):
         reply = httpx.Response(429, request=httpx.Request("POST", "https://api.groq.com"))
         cases = [
