@@ -73,6 +73,8 @@ Open this address in a browser:
 http://127.0.0.1:5000
 ```
 
+To reload on code changes while developing, set `$env:FLASK_DEBUG = 1` first. Never turn it on for a public server.
+
 ## Tests
 
 ```powershell
