@@ -5,7 +5,7 @@ Dalang.AI is a Flask-based web application that adapts Indonesian wayang (shadow
 ## Features
 
 - Wayang story adaptation form
-- Content platforms: YouTube, Instagram, and Podcast
+- Content platforms, each with its own format: video script (YouTube), carousel and caption (Instagram), and spoken script (Podcast)
 - Content tones: serious, casual, and educational
 - Groq API integration
 - Responsive interface with a Javanese, navy, and gold theme

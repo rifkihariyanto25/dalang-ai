@@ -15,7 +15,20 @@ load_dotenv()
 app = Flask(__name__)
 
 DEFAULT_MODEL = "qwen/qwen3.6-27b"
-PLATFORMS = ("YouTube", "Instagram", "Podcast")
+PLATFORMS = {
+    "YouTube": (
+        "Tulis naskah video 3 sampai 5 menit: judul video, pembuka 10 detik, "
+        "isi per bagian dengan arahan gambar singkat dalam tanda kurung, lalu penutup."
+    ),
+    "Instagram": (
+        "Tulis carousel 5 sampai 7 slide, tiap slide paling banyak 30 kata, "
+        "lalu caption paling banyak 150 kata dan 5 tagar."
+    ),
+    "Podcast": (
+        "Tulis naskah tutur sekitar 5 menit untuk didengar, bukan dilihat: pembuka, "
+        "isi per segmen, lalu penutup. Pakai kalimat pendek dan jangan ada arahan gambar."
+    ),
+}
 TONES = ("serius", "santai", "edukatif")
 MAX_LAKON_LENGTH = 100
 MAX_REQUESTS = 10
@@ -60,7 +73,7 @@ def clean_story(text):
 @app.get("/")
 def index():
     return render_template(
-        "index.html", platforms=PLATFORMS, tones=TONES, max_lakon_length=MAX_LAKON_LENGTH
+        "index.html", platforms=list(PLATFORMS), tones=TONES, max_lakon_length=MAX_LAKON_LENGTH
     )
 
 
@@ -91,8 +104,8 @@ def generate():
         "{platform} dengan tone {tone}. Pertahankan nilai filosofi wayang, gunakan "
         "bahasa Indonesia yang segar, sertakan hook pembuka yang menarik, akhiri "
         "dengan ajakan eksplorasi wayang lebih lanjut. Untuk format, cukup pakai judul, "
-        "daftar, tebal, dan miring. Jangan memakai tabel."
-    ).format(lakon=lakon, platform=platform, tone=tone)
+        "daftar, tebal, dan miring. Jangan memakai tabel. {format_guide}"
+    ).format(lakon=lakon, platform=platform, tone=tone, format_guide=PLATFORMS[platform])
 
     try:
         response = get_groq_client().chat.completions.create(

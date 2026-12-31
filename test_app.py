@@ -5,7 +5,15 @@ from unittest.mock import patch
 import httpx
 from groq import RateLimitError
 
-from app import MAX_REQUESTS, WINDOW_SECONDS, app, clean_story, recent_requests, seconds_until_allowed
+from app import (
+    MAX_REQUESTS,
+    PLATFORMS,
+    WINDOW_SECONDS,
+    app,
+    clean_story,
+    recent_requests,
+    seconds_until_allowed,
+)
 
 
 class CleanStoryTest(unittest.TestCase):
@@ -35,6 +43,15 @@ class GenerateTest(unittest.TestCase):
     def test_story(self):
         response = self.generate("Bima")
         self.assertEqual((response.status_code, response.json), (200, {"result": "Bima"}))
+
+    def test_each_platform_has_its_own_format(self):
+        for platform, guide in PLATFORMS.items():
+            with patch("app.get_groq_client") as client:
+                app.test_client().post(
+                    "/generate", json={"lakon": "Bima", "platform": platform, "tone": "santai"}
+                )
+            messages = client().chat.completions.create.call_args.kwargs["messages"]
+            self.assertIn(guide, messages[0]["content"])
 
     def test_empty_story_is_an_error(self):
         for content in (None, "", "<think>plan</think>"):
