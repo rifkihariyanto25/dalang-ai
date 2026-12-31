@@ -4,109 +4,70 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Dalang.AI | Adaptasi Wayang</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@600;700&display=swap"
-      rel="stylesheet"
-    />
     <link
       rel="stylesheet"
       href="{{ url_for('static', filename='style.css') }}"
     />
   </head>
   <body>
+    <div class="panggung" aria-hidden="true">
+      <div class="blencong"></div>
+      <div class="wayang">
+        <picture>
+          <source media="(max-width: 700px)" srcset="{{ url_for('static', filename='wayang-kecil.webp') }}" />
+          <img class="bayang" src="{{ url_for('static', filename='wayang.webp') }}" width="907" height="1528" alt="" fetchpriority="high" />
+        </picture>
+        <picture>
+          <source media="(max-width: 700px)" srcset="{{ url_for('static', filename='wayang-kecil.webp') }}" />
+          <img class="emas" src="{{ url_for('static', filename='wayang.webp') }}" width="907" height="1528" alt="" />
+        </picture>
+      </div>
+      <div class="tirai"></div>
+    </div>
+
+    <header><a class="brand" href="/">Dalang.AI</a></header>
+
     <main class="shell">
-      <header class="masthead">
-        <a class="brand" href="/" aria-label="Dalang.AI beranda">
-          <span class="brand-mark">✦</span>
-          <span>Dalang<span class="brand-dot">.</span>AI</span>
-        </a>
-        <p class="edition">Ruang cerita Nusantara</p>
-      </header>
+      <section class="pembuka">
+        <h1>Mau mainkan lakon apa?</h1>
+        <p class="lede">Sebut satu lakon wayang. Dalang.AI menuliskannya jadi naskah yang siap kamu pakai.</p>
 
-      <section class="intro">
-        <p class="eyebrow">Tradisi, dituturkan kembali</p>
-        <h1>Biarkan kisah wayang<br /><em>menemukan panggungnya.</em></h1>
-        <p class="intro-copy">
-          Pilih lakon, tentukan nadanya, lalu biarkan kecerdasan buatan
-          merangkai cerita yang tetap berakar.
-        </p>
-      </section>
-
-      <section class="workbench" aria-label="Pembuat konten wayang">
-        <form id="generator-form" class="form-panel">
-          <div class="panel-heading">
-            <span class="step">01</span>
-            <h2>Mulai dari lakon</h2>
+        <form id="generator-form">
+          <label class="tersembunyi" for="lakon">Nama lakon</label>
+          <input id="lakon" name="lakon" type="text" placeholder="Misalnya Arjuna Wiwaha" maxlength="{{ max_lakon_length }}" autocomplete="off" required />
+          <div class="baris">
+            <fieldset>
+              <legend>Untuk</legend>
+              {% for platform in platforms %}
+              <label><input type="radio" name="platform" value="{{ platform }}" {% if loop.first %}checked{% endif %} /><span>{{ platform }}</span></label>
+              {% endfor %}
+            </fieldset>
+            <fieldset>
+              <legend>Suasana</legend>
+              {% for tone in tones %}
+              <label><input type="radio" name="tone" value="{{ tone }}" {% if loop.first %}checked{% endif %} /><span>{{ tone|capitalize }}</span></label>
+              {% endfor %}
+            </fieldset>
           </div>
-
-          <label for="lakon">Nama lakon</label>
-          <input
-            id="lakon"
-            name="lakon"
-            type="text"
-            placeholder="Contoh: Bima Suci"
-            maxlength="{{ max_lakon_length }}"
-            required
-          />
-
-          <div class="field-row">
-            <div class="field-group">
-              <label for="platform">Panggung</label>
-              <select id="platform" name="platform" required>
-                {% for platform in platforms %}
-                <option value="{{ platform }}">{{ platform }}</option>
-                {% endfor %}
-              </select>
-            </div>
-            <div class="field-group">
-              <label for="tone">Suasana</label>
-              <select id="tone" name="tone" required>
-                {% for tone in tones %}
-                <option value="{{ tone }}">{{ tone|capitalize }}</option>
-                {% endfor %}
-              </select>
-            </div>
-          </div>
-
-          <button id="submit-button" type="submit">
-            <span>Rangkai cerita</span>
-            <span class="button-arrow" aria-hidden="true">↗</span>
-          </button>
-          <p
-            id="form-status"
-            class="form-status"
-            role="status"
-            aria-live="polite"
-          ></p>
+          <button id="submit-button" class="utama" type="submit">Mainkan</button>
         </form>
-
-        <section class="output-panel" aria-labelledby="output-title">
-          <div class="panel-heading output-heading">
-            <span class="step">02</span>
-            <h2 id="output-title">Hasil adaptasi</h2>
-            <button id="copy-button" class="copy-button" type="button" hidden>
-              Salin
-            </button>
-          </div>
-          <div id="output" class="output-content">
-            <div class="empty-state">
-              <span class="empty-mark">✧</span>
-              <p>Cerita yang kamu lahirkan<br />akan muncul di sini.</p>
-            </div>
-          </div>
-          <p id="ai-note" class="ai-note" hidden>
-            Ditulis oleh AI dan bisa keliru. Cocokkan tokoh dan alurnya dengan
-            sumber tepercaya sebelum dipublikasikan.
-          </p>
-        </section>
+        <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
       </section>
 
-      <footer>
-        <span>꧁</span> Menjaga makna, membuka kemungkinan <span>꧂</span>
-      </footer>
+      <section class="output-panel" aria-labelledby="output-title" hidden>
+        <div class="kepala">
+          <h2 id="output-title">Naskah</h2>
+          <button id="copy-button" class="copy-button" type="button" hidden>Salin naskah</button>
+        </div>
+        <div id="output" class="output-content"></div>
+        <p id="ai-note" class="ai-note" hidden>Ditulis oleh AI dan bisa keliru. Cocokkan tokoh dan alurnya dengan sumber tepercaya sebelum dipublikasikan.</p>
+      </section>
     </main>
+
+    <footer>
+      Wayang: Arjuna Bertapa, karya Ki Kertiwanda dan Ki Bekel Prawirasucitra, Yogyakarta, 1913.
+      <a href="https://artgallery.yale.edu/collections/objects/236333">Yale University Art Gallery</a>, domain publik.
+    </footer>
     <script src="{{ url_for('static', filename='script.js') }}"></script>
   </body>
 </html>

@@ -87,7 +87,7 @@ copyButton.addEventListener("click", async () => {
     await navigator.clipboard.writeText(toPlainText(currentStory));
     copyButton.textContent = "Tersalin";
     setStatus("Cerita disalin.");
-    setTimeout(() => (copyButton.textContent = "Salin"), 2000);
+    setTimeout(() => (copyButton.textContent = "Salin naskah"), 2000);
   } catch {
     copyButton.textContent = "Gagal disalin";
     setStatus("Gagal menyalin. Pilih teks ceritanya, lalu salin manual.", true);
@@ -120,10 +120,27 @@ async function requestStory(payload) {
   return data.result;
 }
 
+const root = document.documentElement;
+const puppet = document.querySelector(".wayang");
+
+// Lampu mengikuti kursor: bagian yang disinari berubah dari bayangan menjadi sisi emasnya
+if (matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)").matches) {
+  addEventListener("pointermove", (event) => {
+    const box = puppet.getBoundingClientRect();
+    const x = event.clientX - box.left;
+    const y = event.clientY - box.top;
+    // Di luar wayang, lampu kembali menyinari wajahnya
+    const inside = x > 0 && y > 0 && x < box.width && y < box.height;
+    puppet.style.setProperty("--x", inside ? `${x}px` : "");
+    puppet.style.setProperty("--y", inside ? `${y}px` : "");
+  });
+}
+
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   submitButton.disabled = true;
-  setStatus("Sedang merangkai...");
+  setStatus("Dalang sedang menyusun naskah...");
+  root.classList.add("is-loading");
 
   const payload = Object.fromEntries(new FormData(form));
 
@@ -131,14 +148,17 @@ form.addEventListener("submit", async (event) => {
     const story = await requestStory(payload);
     output.replaceChildren(renderStory(story));
     currentStory = story;
-    copyButton.textContent = "Salin";
+    output.closest(".output-panel").hidden = false;
+    root.classList.add("has-story");
+    copyButton.textContent = "Salin naskah";
     copyButton.hidden = false;
     aiNote.hidden = false;
-    setStatus("Cerita siap dibaca.");
+    setStatus("Naskah siap dibaca.");
     showStory();
   } catch (error) {
     setStatus(error.message, true);
   } finally {
     submitButton.disabled = false;
+    root.classList.remove("is-loading");
   }
 });
