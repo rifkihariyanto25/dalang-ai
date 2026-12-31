@@ -3,7 +3,7 @@ import re
 
 from dotenv import load_dotenv
 from flask import Flask, jsonify, render_template, request
-from groq import Groq
+from groq import Groq, RateLimitError
 
 load_dotenv()
 
@@ -65,9 +65,13 @@ def generate():
             app.logger.error("Balasan AI kosong")
             return jsonify({"error": "Cerita belum berhasil dibuat, coba lagi."}), 502
         return jsonify({"result": result})
-    except Exception as error:
+    except RateLimitError:
+        app.logger.exception("Kuota Groq habis")
+        return jsonify({"error": "Kuota AI sedang habis, coba lagi beberapa menit lagi."}), 429
+    except Exception:
+        # Rincian hanya untuk log server, karena bisa memuat data akun Groq
         app.logger.exception("Gagal membuat konten")
-        return jsonify({"error": str(error)}), 502
+        return jsonify({"error": "Layanan AI sedang bermasalah, coba lagi nanti."}), 502
 
 
 if __name__ == "__main__":

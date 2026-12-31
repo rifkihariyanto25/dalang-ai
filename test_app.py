@@ -2,6 +2,9 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
+import httpx
+from groq import RateLimitError
+
 from app import app, clean_story
 
 
@@ -35,6 +38,22 @@ class GenerateTest(unittest.TestCase):
             response = self.generate(content)
             self.assertEqual(response.status_code, 502)
             self.assertIn("coba lagi", response.json["error"])
+
+
+class GroqErrorTest(unittest.TestCase):
+    def test_details_stay_on_the_server(self):
+        reply = httpx.Response(429, request=httpx.Request("POST", "https://api.groq.com"))
+        cases = [
+            (RateLimitError("limit in organization org_1", response=reply, body=None), 429),
+            (RuntimeError("GROQ_API_KEY org_1"), 502),
+        ]
+        for error, status in cases:
+            with patch("app.get_groq_client", side_effect=error), self.assertLogs(app.logger):
+                response = app.test_client().post(
+                    "/generate", json={"lakon": "Bima Suci", "platform": "YouTube", "tone": "santai"}
+                )
+            self.assertEqual(response.status_code, status)
+            self.assertNotIn("org_1", response.text)
 
 
 if __name__ == "__main__":
