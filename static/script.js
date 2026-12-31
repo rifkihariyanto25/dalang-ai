@@ -67,6 +67,14 @@ function setStatus(message, isError = false) {
   status.classList.toggle("is-error", isError);
 }
 
+// Di HP hasilnya ada di bawah formulir, jadi layar digeser ke sana
+function showStory() {
+  const panel = output.closest(".output-panel");
+  if (panel.getBoundingClientRect().top < window.innerHeight / 2) return;
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  panel.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+}
+
 async function requestStory(payload) {
   let response;
   try {
@@ -96,6 +104,7 @@ form.addEventListener("submit", async (event) => {
     const story = await requestStory(payload);
     output.replaceChildren(renderStory(story));
     setStatus("Cerita siap dibaca.");
+    showStory();
   } catch (error) {
     setStatus(error.message, true);
   } finally {
